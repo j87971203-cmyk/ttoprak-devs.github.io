@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Soru</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: black;
+        font-family: monospace;
+        color: #00ff00;
+    }
+
+    canvas {
+        display: block;
+    }
+
+    #box {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.7);
+        border: 2px solid #00ff00;
+        padding: 25px;
+        text-align: center;
+        z-index: 10;
+        width: 320px;
+        border-radius: 12px;
+    }
+
+    input {
+        background: black;
+        border: 1px solid #00ff00;
+        color: #00ff00;
+        padding: 8px;
+        margin-top: 10px;
+        width: 90%;
+        font-family: monospace;
+        text-align: center;
+    }
+
+    button {
+        margin-top: 10px;
+        padding: 8px 15px;
+        background: black;
+        color: #00ff00;
+        border: 1px solid #00ff00;
+        cursor: pointer;
+    }
+
+    #result {
+        position: absolute;
+        top: 40%;
+        width: 100%;
+        text-align: center;
+        font-size: 46px;
+        font-weight: bold;
+        display: none;
+        z-index: 20;
+        white-space: pre-line;
+    }
+
+    #signature {
+        position: absolute;
+        bottom: 15px;
+        right: 20px;
+        color: #00ff00;
+        font-size: 18px;
+        animation: glow 1.5s infinite alternate;
+        z-index: 15;
+    }
+
+    @keyframes glow {
+        from { text-shadow: 0 0 5px #00ff00; }
+        to { text-shadow: 0 0 20px #00ff00; }
+    }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="box">
+    <div>🍅 Domates meyve midir sebze mi?</div>
+    <input id="answer" placeholder="cevabını yaz">
+    <br>
+    <button onclick="check()">Gönder</button>
+</div>
+
+<div id="result"></div>
+<div id="signature">topraksama</div>
+
+<script>
+    function check() {
+        const val = document.getElementById("answer").value.toLowerCase().trim();
+        const result = document.getElementById("result");
+        const box = document.getElementById("box");
+
+        box.style.display = "none";
+        result.style.display = "block";
+
+        if (val === "sebze") {
+            result.innerText = "DOĞRU!\nBravo, helal sana 👏";
+            result.style.color = "#00ff00";
+        } else {
+            result.innerText = "YANLIŞ 😅\nEvet bunu bile bilemedin mi?";
+            result.style.color = "#ff4444";
+        }
+    }
+
+    // Matrix arka plan
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = [];
+
+    for (let i = 0; i < columns; i++) drops[i] = Math.random() * canvas.height;
+
+    function draw() {
+        ctx.fillStyle = "rgba(0,0,0,0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#00ff00";
+        ctx.font = fontSize + "px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+            const text = letters[Math.floor(Math.random() * letters.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+                drops[i] = 0;
+            drops[i]++;
+        }
+    }
+
+    setInterval(draw, 33);
+</script>
+
+</body>
+</html>
